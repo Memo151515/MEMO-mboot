@@ -1,4 +1,4 @@
-# MBoot
+# MBoot v1.1
 
 **MBoot**, x86 mimarisi için sıfırdan yazılmış bir bootloader'dır. GRUB'un GPL lisansından kaçınmak amacıyla geliştirilmiştir ve [MEMO Kernel](https://github.com/Memo151515/MEMO-kernel)'i diskten yükleyip çalıştırmak için tasarlanmıştır.
 
@@ -16,6 +16,13 @@
   Custom GDT setup and 32-bit Protected Mode transition
 - Kernel'i diskten okuyup belleğe (1MB) yükleme
   Loading the kernel from disk into memory (1MB)
+
+## v1.1 yenilikleri / What's new in v1.1
+
+- Kernel boyutu 128 KiB → **512 KiB**; disk düzeni: LBA0 stage1 · LBA1-8 stage2 (4 KiB) · LBA9+ kernel
+- BIOS **E820 bellek haritası**, **VBE 32-bit linear framebuffer** (1024x768 → 800x600 → 640x480; BIOS mod listesi taranır) ve BIOS 8x16 fontu
+- Hepsi `0x5000` adresindeki **boot-info** bloğuyla kernel'e verilir (`MEMO-kernel/include/memo/bootinfo.h`); kernel'e `EAX=0x4D424F54`, `EBX=0x5000` ile atlanır
+- `./mkdisk.sh <memo_flat.bin> [disk.img]` disk imajını oluşturur
 
 ## Gereksinimler / Requirements
 

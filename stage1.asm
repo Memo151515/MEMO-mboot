@@ -14,7 +14,7 @@ start:
     call print_string
 
     mov bx, 0x7E00      
-    mov dh, 4            
+    mov dh, 8            ; stage 2 = 8 sectors (4 KiB)
     mov dl, [boot_drive]
     call disk_load
 
