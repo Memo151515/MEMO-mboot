@@ -1,4 +1,4 @@
-# MBoot v1.1
+# MBoot v1.2
 
 **MBoot**, x86 mimarisi için sıfırdan yazılmış bir bootloader'dır. GRUB'un GPL lisansından kaçınmak amacıyla geliştirilmiştir ve [MEMO Kernel](https://github.com/Memo151515/MEMO-kernel)'i diskten yükleyip çalıştırmak için tasarlanmıştır.
 
@@ -23,6 +23,13 @@
 - BIOS **E820 bellek haritası**, **VBE 32-bit linear framebuffer** (1024x768 → 800x600 → 640x480; BIOS mod listesi taranır) ve BIOS 8x16 fontu
 - Hepsi `0x5000` adresindeki **boot-info** bloğuyla kernel'e verilir (`MEMO-kernel/include/memo/bootinfo.h`); kernel'e `EAX=0x4D424F54`, `EBX=0x5000` ile atlanır
 - `./mkdisk.sh <memo_flat.bin> [disk.img]` disk imajını oluşturur
+
+## v1.2 yenilikleri / What's new in v1.2
+
+- **MEMO Kernel 1.3.0** ile uyumluluk: kernel artık UEFI önyükleme stub'ı içeriyor (`make ARCH=x86_64 UEFI=1`); MBoot BIOS yolu değişmedi, her zaman olduğu gibi `memo_flat.bin`'i LBA9+'dan yükler
+  **MEMO Kernel 1.3.0** compatibility: the kernel now ships an experimental UEFI boot stub (`make ARCH=x86_64 UEFI=1`); the MBoot BIOS path is unchanged and still loads `memo_flat.bin` from LBA9+
+- UEFI sistemlerde: kernel imajını MBoot üzerinden değil, UEFI loader (ör. systemd-boot / rEFInd / QEMU OVMF) üzerinden zincirlemek mümkün hale geldi
+  On UEFI systems: the kernel image can now be chain-loaded by a UEFI loader (e.g. systemd-boot / rEFInd / QEMU OVMF) instead of via MBoot
 
 ## Gereksinimler / Requirements
 
