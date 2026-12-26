@@ -1,4 +1,4 @@
-# MBoot v1.2
+# MBoot v1.3
 
 **MBoot**, x86 mimarisi için sıfırdan yazılmış bir bootloader'dır. GRUB'un GPL lisansından kaçınmak amacıyla geliştirilmiştir ve [MEMO Kernel](https://github.com/Memo151515/MEMO-kernel)'i diskten yükleyip çalıştırmak için tasarlanmıştır.
 
@@ -26,15 +26,25 @@
 
 ## v1.2 yenilikleri / What's new in v1.2
 
-- **MEMO Kernel 1.3.0** ile uyumluluk: kernel artık UEFI önyükleme stub'ı içeriyor (`make ARCH=x86_64 UEFI=1`); MBoot BIOS yolu değişmedi, her zaman olduğu gibi `memo_flat.bin`'i LBA9+'dan yükler
-  **MEMO Kernel 1.3.0** compatibility: the kernel now ships an experimental UEFI boot stub (`make ARCH=x86_64 UEFI=1`); the MBoot BIOS path is unchanged and still loads `memo_flat.bin` from LBA9+
-- UEFI sistemlerde: kernel imajını MBoot üzerinden değil, UEFI loader (ör. systemd-boot / rEFInd / QEMU OVMF) üzerinden zincirlemek mümkün hale geldi
-  On UEFI systems: the kernel image can now be chain-loaded by a UEFI loader (e.g. systemd-boot / rEFInd / QEMU OVMF) instead of via MBoot
+- **MEMO Kernel 1.3.0** ile BIOS uyumluluğu; BIOS yükleme yolu değişmedi ve `memo_flat.bin`'i LBA9+'dan yüklemeye devam ediyor
+  **MEMO Kernel 1.3.0** BIOS compatibility; the BIOS loading path is unchanged and still loads `memo_flat.bin` from LBA9+
+
+## v1.3 yenilikleri / What's new in v1.3
+
+- x86_64 UEFI uygulaması ESP'den `memo_flat.bin` dosyasını okur, kernel'i 1 MiB'ye yerleştirir ve UEFI Boot Services'i kapatır.
+- Konumdan bağımsız geçiş kodu UEFI'nin 64-bit modundan kernel'in beklediği 32-bit korumalı moda geçer; mevcut MBoot boot-info biçimini ve UEFI bellek haritası girdilerini kernel'e iletir.
+- QEMU OVMF testi kernel kabuğuna kadar açılışı doğrular: `make uefi-test UEFI_KERNEL=/path/to/memo_flat.bin`.
+- EFI imajı oluşturmak için `make uefi-image UEFI_KERNEL=/path/to/memo_flat.bin`; yalnızca EFI uygulamasını derlemek için `make uefi-loader`.
+- Bu yol şu an x86_64 içindir. Kernel'in kendi UEFI grafik framebuffer sürücüsü ve tam UEFI runtime hizmetleri yoktur.
+
+The x86_64 UEFI application reads `memo_flat.bin` from the ESP, places the kernel at 1 MiB, exits UEFI Boot Services, switches from UEFI's 64-bit mode to the kernel's 32-bit protected-mode entry, and passes the existing MBoot boot-info layout with UEFI memory-map entries. The QEMU OVMF test verifies boot through the kernel shell. UEFI framebuffer and runtime services are not implemented.
 
 ## Gereksinimler / Requirements
 
 - `nasm`
 - `qemu` (test için / for testing)
+- UEFI için ayrıca GNU-EFI, `mtools`, `parted`, `xxd` ve OVMF firmware dosyaları
+  For UEFI: GNU-EFI, `mtools`, `parted`, `xxd`, and OVMF firmware files
 
 ## Derleme ve Test / Build and Test
 
@@ -49,6 +59,14 @@ make mboot-test
 Bu komut, Stage 1, Stage 2 ve kernel'i birleştirip bir disk imajı (`disk.img`) oluşturur ve QEMU'da çalıştırır.
 
 This assembles Stage 1, Stage 2, and the kernel into a disk image (`disk.img`) and boots it in QEMU.
+
+UEFI testi için kernel'i önce derleyin, sonra:
+
+```bash
+make uefi-test UEFI_KERNEL=/path/to/memo_flat.bin
+```
+
+This creates a GPT/FAT EFI System Partition and runs it with OVMF. The test passes only when the MEMO shell prompt appears in the QEMU log.
 
 ## Yol Haritası / Roadmap
 
